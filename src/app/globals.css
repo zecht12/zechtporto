@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+/* Pinned monitor: needs room and motion. Everything else gets the simple list. */
+@custom-variant stage {
+  @media (min-width: 768px) and (min-height: 540px) and (prefers-reduced-motion: no-preference) {
+    @slot;
+  }
+}
+
+@theme {
+  --color-navy: #0d1530;
+  --color-orange: #ff7a1a;
+  --color-cream: #f7f4ee;
+  --font-display: var(--font-big-shoulders), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-instrument), system-ui, sans-serif;
+  --ease-screen: cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+html {
+  background: var(--color-navy);
+  scrollbar-gutter: stable;
+}
+
+/* The reserved scrollbar gutter takes the panel's colour while locked. */
+html.is-locked {
+  overflow: hidden;
+  background: var(--color-cream);
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.screen-button:focus-visible {
+  outline: 4px solid var(--color-orange);
+  outline-offset: -4px;
+}
+
+/* Opening moment: the monitor rises, then the screen switches on. */
+@keyframes rise {
+  from {
+    transform: translateY(70vh);
+  }
+}
+
+@keyframes power-shade {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes power-line {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  60% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+.intro-rise {
+  animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.intro-shade {
+  animation: power-shade 0.8s 0.8s ease-out both;
+}
+
+.intro-line {
+  animation: power-line 0.55s 0.8s ease-out both;
+}
+
+@keyframes arrive {
+  from {
+    transform: translateX(16vw);
+    opacity: 0;
+  }
+}
+
+.intro-person {
+  animation: arrive 0.9s 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.float {
+  animation: float 5s ease-in-out infinite;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee {
+  animation: marquee 40s linear infinite;
+}
+
+.marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-rise,
+  .intro-person {
+    animation: fade-in 0.6s both;
+  }
+  .intro-shade,
+  .intro-line {
+    display: none;
+  }
+  .marquee {
+    animation: none;
+    width: auto;
+  }
+  .marquee > :first-child {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+    justify-content: center;
+    row-gap: 0.5rem;
+  }
+  .marquee > :not(:first-child) {
+    display: none;
+  }
+}
