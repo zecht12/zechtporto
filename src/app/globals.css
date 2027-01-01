@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
-/* Pinned monitor: needs room and motion. Everything else gets the simple list. */
+/* Pinned monitor: large screens and upright phones with motion. Everything else gets the simple list. */
 @custom-variant stage {
-  @media (min-width: 768px) and (min-height: 540px) and (prefers-reduced-motion: no-preference) {
+  @media (min-width: 768px) and (min-height: 540px) and (prefers-reduced-motion: no-preference),
+    (max-width: 767px) and (min-height: 480px) and (orientation: portrait) and (prefers-reduced-motion: no-preference) {
     @slot;
   }
 }

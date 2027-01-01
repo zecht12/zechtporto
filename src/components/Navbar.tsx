@@ -66,7 +66,7 @@ export function Navbar({ step, hidden }: { step: number; hidden: boolean }) {
           className="font-display flex items-center gap-2 text-2xl font-black uppercase"
         >
           <Image src={profile.logo} alt="" width={36} height={36} className="rounded-full" />
-          {profile.brand}
+          <span className="max-[359px]:sr-only">{profile.brand}</span>
         </a>
         <ul className="hidden gap-8 md:flex">{items}</ul>
         <div className="flex items-center gap-2">

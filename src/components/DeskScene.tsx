@@ -35,21 +35,28 @@ export const DeskScene = forwardRef<HTMLDivElement, { onEnter: () => void }>(fun
   return (
     <div
       ref={ref}
-      className="pointer-events-none absolute inset-0 text-cream [--desk:min(46vw,calc((100svh-19rem)*1.7778))] [--floor:24svh] portrait:[--desk:74vw] portrait:[--floor:32svh]"
+      // --mtop (phones): where the monitor starts; the desk, name and photo hang from it.
+      className="pointer-events-none absolute inset-0 text-cream [--desk:min(46vw,calc((100svh-19rem)*1.7778))] [--floor:24svh] md:portrait:[--desk:74vw] md:portrait:[--floor:32svh] max-md:[--desk:min(92vw,calc((100svh-18rem)*1.7778))] max-md:[--mtop:calc(4.5rem+17vw)]"
     >
-      <div data-desk="surface" className="absolute inset-x-0 bottom-0 h-(--floor) border-t border-cream/15 bg-[#090e24]" />
-      <div data-desk="disc" aria-hidden className="absolute -right-[10svh] bottom-[calc(var(--disc)/-2)] size-(--disc) rounded-full bg-orange [--disc:min(96svh,58vw)] portrait:[--disc:52svh]" />
+      <div
+        data-desk="surface"
+        className="absolute inset-x-0 bottom-[calc(100svh-100lvh)] h-[calc(var(--floor)+100lvh-100svh)] border-t border-cream/15 bg-[#090e24] max-md:top-[calc(var(--mtop)+var(--desk)*0.7-1rem)] max-md:h-auto"
+      />
+      <div data-desk="disc" aria-hidden className="absolute -right-[10svh] bottom-[calc(var(--disc)/-2)] size-(--disc) rounded-full bg-orange [--disc:min(96svh,58vw)] md:portrait:[--disc:52svh] max-md:-right-[54vw] max-md:[--disc:104vw] [@media(max-width:767px)_and_(max-aspect-ratio:1/2)]:-right-[24vw]" />
 
       <div
         data-desk="monitor"
-        className="pointer-events-auto absolute bottom-[calc(var(--floor)-1rem)] left-[calc(39%-var(--desk)/2)] w-(--desk) portrait:left-[calc(46%-var(--desk)/2)]"
+        className="pointer-events-auto absolute bottom-[calc(var(--floor)-1rem)] left-[calc(39%-var(--desk)/2)] w-(--desk) md:portrait:left-[calc(46%-var(--desk)/2)] max-md:top-(--mtop) max-md:bottom-auto max-md:left-[calc(50%-var(--desk)/2)]"
       >
         <div className="intro-rise">
           <TopMonitor onEnter={onEnter} />
         </div>
       </div>
 
-      <div data-desk="person" className="absolute -right-[3vw] bottom-0 h-[72svh] portrait:-right-[8vw] portrait:h-[38svh]">
+      <div
+        data-desk="person"
+        className="absolute -right-[3vw] bottom-[calc(100svh-100lvh)] h-[calc(72svh+100lvh-100svh)] md:portrait:-right-[8vw] md:portrait:h-[38svh] max-md:-right-[9vw] max-md:h-[calc(min(76vw,100svh-var(--mtop)-var(--desk)*0.7+2rem)+100lvh-100svh)]"
+      >
         <Image
           src={profile.photo}
           alt=""
@@ -62,20 +69,21 @@ export const DeskScene = forwardRef<HTMLDivElement, { onEnter: () => void }>(fun
         />
       </div>
 
-      <div data-desk="name" className="absolute bottom-7 left-6 lg:left-10">
-        <p className="font-display text-[clamp(2rem,4.4vw,4.5rem)] leading-[0.88] font-black uppercase">
+      <div data-desk="name" className="absolute bottom-7 left-6 lg:left-10 max-md:top-[calc(var(--mtop)+var(--desk)*0.7+1rem)] max-md:bottom-auto max-md:left-5">
+        <p className="font-display text-[clamp(2rem,4.4vw,4.5rem)] leading-[0.88] font-black uppercase max-md:text-[clamp(1.75rem,9vw,2.5rem)]">
           {profile.nameLines.map((line) => (
             <span key={line} className="block">
               {line}
             </span>
           ))}
         </p>
-        <p className="mt-3 font-medium lg:text-lg">{profile.role}</p>
+        <p className="mt-3 font-medium lg:text-lg max-md:mt-2 max-md:text-sm max-[359px]:max-w-32 max-[359px]:leading-tight">{profile.role}</p>
       </div>
 
-      <p data-desk="hint" className="absolute bottom-[calc(var(--floor)/2-2rem)] left-[39%] -translate-x-1/2 text-center font-medium whitespace-nowrap portrait:bottom-[calc(var(--floor)-4.5rem)] portrait:left-[46%]">
-        {hero.hint}
-        <span aria-hidden className="float mx-auto mt-2 block size-3 rotate-45 border-r-2 border-b-2 border-current" />
+      <p data-desk="hint" className="absolute bottom-[calc(var(--floor)/2-2rem)] left-[39%] -translate-x-1/2 text-center font-medium whitespace-nowrap md:portrait:bottom-[calc(var(--floor)-4.5rem)] md:portrait:left-[46%] max-md:top-[calc(var(--mtop)+var(--desk)*0.7+7.5rem)] max-md:bottom-auto max-md:left-5 max-md:translate-x-0 max-md:text-left max-md:text-xs">
+        <span className="pointer-coarse:hidden">{hero.hint}</span>
+        <span className="hidden pointer-coarse:inline">{hero.hintTouch}</span>
+        <span aria-hidden className="float mx-auto mt-2 block size-3 rotate-45 border-r-2 border-b-2 border-current max-md:ml-1" />
       </p>
     </div>
   );

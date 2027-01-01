@@ -52,7 +52,7 @@ export function TopProjects() {
               {/* A window is 16:9 inside a 16:9 screen, so its height in percent equals its width. */}
               <span
                 data-desk="caption"
-                className="absolute truncate text-[max(2.3cqw,8px)] font-semibold"
+                className="absolute truncate text-[max(2.3cqw,9.5px)] font-semibold"
                 style={{ left: `${spot.left}%`, top: `${spot.top + spot.width + 1.5}%`, width: `${spot.width}%` }}
               >
                 {project.giantTitle}

@@ -40,7 +40,7 @@ export default function Portfolio() {
       <main>
         <Stage step={step} onStep={setStep} openId={openId} onOpen={open} onClose={close} capture={capture} />
         <ListView openId={openId} onOpen={open} onClose={close} />
-        <div id="after-projects" inert={openId !== null}>
+        <div id="after-projects" className="relative" inert={openId !== null}>
           <Ticker />
           <Experience />
           <Contact />

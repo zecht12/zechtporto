@@ -14,8 +14,7 @@ import { PHOTO_SIZES, ProjectScreen, ZOOM } from "./Screens";
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** The list layout with motion allowed: scrolling still zooms the opening monitor. */
-const LIST_MOTION =
-  "(max-width: 767px) and (prefers-reduced-motion: no-preference), (max-height: 539px) and (prefers-reduced-motion: no-preference)";
+const LIST_MOTION = "(orientation: landscape) and (max-height: 539px) and (prefers-reduced-motion: no-preference)";
 
 type Props = {
   openId: string | null;

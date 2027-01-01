@@ -17,6 +17,7 @@ export const profile = {
 export const hero = {
   giantTitle: "FULL STACK",
   hint: "Scroll or click the monitor",
+  hintTouch: "Scroll or tap the monitor",
   /* The monitor on the opening screen shows the first three projects below. */
   screenTitle: "My top projects",
   enterLabel: "View my projects",

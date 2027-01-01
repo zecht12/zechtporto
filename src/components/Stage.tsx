@@ -32,6 +32,8 @@ function offsetWithin(el: HTMLElement, ancestor: HTMLElement) {
   }
   return { left, top, width: el.offsetWidth };
 }
+/** The box the closed monitor is centred in. The zoom's landing copy uses the same one. */
+const CLOSED_BOX = "pt-[clamp(7rem,25svh,15rem)] pb-28 max-md:pt-[7.5rem] max-md:pb-[11rem]";
 const SLIDE = "absolute inset-0 block overflow-hidden transition-transform duration-700 ease-screen";
 
 type Props = {
@@ -224,7 +226,10 @@ export function Stage({ step, onStep, openId, onOpen, onClose, capture }: Props)
     >
       <div
         ref={viewport}
-        className="sticky top-0 h-svh overflow-hidden [--mw:min(52vw,calc((100svh-24rem)*1.7778))] [--panel:clamp(20rem,38vw,34rem)] portrait:[--mw:70vw]"
+        // Phones clip sideways only, so backgrounds can reach behind a hidden address bar.
+        className={`sticky top-0 h-svh overflow-hidden [--mw:min(52vw,calc((100svh-24rem)*1.7778))] [--panel:clamp(20rem,38vw,34rem)] md:portrait:[--mw:70vw] max-md:overflow-x-clip max-md:overflow-y-visible max-md:[--mw:min(92vw,calc((100svh-18rem)*1.7778))] max-md:[--sheet:calc(8.5rem+min(60vw,34svh)*0.7)] ${
+          opened ? "max-md:touch-none" : ""
+        }`}
         style={{ color: theme.fg }}
       >
         <h1 className="sr-only">Gilang Prima Ertansyah, Full Stack Web Developer</h1>
@@ -233,25 +238,29 @@ export function Stage({ step, onStep, openId, onOpen, onClose, capture }: Props)
         </p>
 
         {/* Backgrounds cross-fade, so only opacity animates. */}
-        <div aria-hidden className="absolute inset-0" style={{ background: hero.bg }} />
+        <div aria-hidden className="absolute inset-x-0 top-0 h-lvh" style={{ background: hero.bg }} />
         {projects.map((p, i) => (
           <div
             key={p.id}
             aria-hidden
-            className={`absolute inset-0 transition-opacity duration-700 ${step >= i + 1 ? "opacity-100" : "opacity-0"}`}
+            className={`absolute inset-x-0 top-0 h-lvh transition-opacity duration-700 ${step >= i + 1 ? "opacity-100" : "opacity-0"}`}
             style={{ background: p.bg }}
           />
         ))}
 
         {/* Giant titles behind the monitor. */}
-        <div aria-hidden className={`absolute inset-x-[3vw] top-[11svh] transition-opacity duration-500 portrait:top-[calc((100svh+8rem-46vw)/2-13vw)] ${opened ? "opacity-0" : ""}`}>
+        <div aria-hidden className={`absolute inset-x-[3vw] top-[11svh] transition-opacity duration-500 md:portrait:top-[calc((100svh+8rem-46vw)/2-13vw)] max-md:top-0 ${opened ? "opacity-0" : ""}`}>
           {[{ giantTitle: hero.giantTitle, color: hero.titleColor }, ...projects.map((p) => ({ giantTitle: p.giantTitle, color: p.fg }))].map(
             (item, i) => (
               <div
                 key={item.giantTitle}
                 className={`absolute inset-x-0 top-0 text-center transition-[opacity,transform] duration-600 ease-screen ${
                   i === step ? "opacity-100" : i < step ? "-translate-y-1/3 opacity-0" : "translate-y-1/3 opacity-0"
-                } ${i === 0 ? "portrait:-mt-[11svh]" : ""}`}
+                } ${
+                  i === 0
+                    ? "md:portrait:-mt-[11svh] max-md:top-[4.5rem]"
+                    : "max-md:top-[calc(7.5rem+(100svh-18.5rem-var(--mw)*0.7)/2-13vw)]"
+                }`}
                 style={{ color: item.color }}
               >
                 <FitTitle text={item.giantTitle} />
@@ -263,13 +272,13 @@ export function Stage({ step, onStep, openId, onOpen, onClose, capture }: Props)
         {/* Monitor */}
         <div
           className={`pointer-events-none absolute inset-0 flex flex-col items-center justify-center ${
-            opened ? "gap-6 pt-20 pr-(--panel) pb-6" : "pt-[clamp(7rem,25svh,15rem)] pb-28"
+            opened ? "gap-6 pt-20 pr-(--panel) pb-6 max-md:justify-start max-md:gap-3 max-md:pt-16 max-md:pr-0" : CLOSED_BOX
           }`}
         >
           <div ref={exit}>
             <div
               ref={monitor}
-              className={`pointer-events-auto relative ${opened ? "w-[min(calc(var(--mw)*0.8),calc(100vw-var(--panel)-4rem))]" : "w-(--mw)"}`}
+              className={`pointer-events-auto relative ${opened ? "w-[min(calc(var(--mw)*0.8),calc(100vw-var(--panel)-4rem))] max-md:w-[min(60vw,34svh)]" : "w-(--mw)"}`}
             >
               {/* Hidden until the zoom arrives, the desk scene is on screen instead. */}
               <div ref={body} className="invisible">
@@ -313,14 +322,14 @@ export function Stage({ step, onStep, openId, onOpen, onClose, capture }: Props)
                   key={p.id}
                   aria-label={`Technologies used in ${p.name}`}
                   aria-hidden={step !== i + 1 || opened}
-                  className={`pointer-events-none absolute inset-0 transition-[opacity,transform] duration-500 ${
+                  className={`pointer-events-none absolute inset-0 transition-[opacity,transform] duration-500 max-md:top-[104%] max-md:bottom-auto max-md:flex max-md:flex-wrap max-md:justify-center max-md:gap-1.5 ${
                     step === i + 1 && !opened ? "opacity-100" : "scale-90 opacity-0"
                   }`}
                 >
                   {p.labels.map((label, n) => (
-                    <li key={label} className={`absolute ${LABEL_SPOTS[n % LABEL_SPOTS.length]}`}>
+                    <li key={label} className={`absolute max-md:static ${LABEL_SPOTS[n % LABEL_SPOTS.length]}`}>
                       <span
-                        className="float block rounded-full border border-current/45 px-4 py-1.5 text-sm font-medium whitespace-nowrap"
+                        className="float block rounded-full border border-current/45 px-4 py-1.5 text-sm font-medium whitespace-nowrap max-md:px-3 max-md:py-1 max-md:text-xs"
                         style={{ animationDelay: `${n * -1.3}s`, background: p.bg, color: p.fg }}
                       >
                         {label}
@@ -340,7 +349,7 @@ export function Stage({ step, onStep, openId, onOpen, onClose, capture }: Props)
         </div>
 
         {/* Same box as the closed monitor above; only measured. */}
-        <div aria-hidden className="invisible absolute inset-0 flex flex-col items-center justify-center pt-[clamp(7rem,25svh,15rem)] pb-28">
+        <div aria-hidden className={`invisible absolute inset-0 flex flex-col items-center justify-center ${CLOSED_BOX}`}>
           <div ref={landing} className="w-(--mw)">
             <Monitor>{null}</Monitor>
           </div>
@@ -351,25 +360,28 @@ export function Stage({ step, onStep, openId, onOpen, onClose, capture }: Props)
         {/* Bottom bar */}
         <div
           inert={step === 0 || opened}
-          className={`absolute inset-x-0 bottom-0 grid grid-cols-[1fr_auto_1fr] items-end gap-4 px-6 pb-6 transition-opacity duration-300 lg:px-10 lg:pb-8 ${
+          className={`absolute inset-x-0 bottom-0 grid grid-cols-[1fr_auto_1fr] items-end gap-4 px-6 pb-6 transition-opacity duration-300 lg:px-10 lg:pb-8 max-md:grid-cols-2 max-md:items-center max-md:gap-x-3 max-md:gap-y-2.5 max-md:px-5 max-md:pb-4 ${
             step === 0 || opened ? "opacity-0" : ""
           }`}
         >
-          <div>
-            <p className="max-w-[19rem] text-sm leading-snug lg:text-base">{project?.tagline}</p>
-            <p className="font-display mt-2 text-2xl font-extrabold">
+          {/* On phones the two lines drop into the grid on their own. */}
+          <div className="max-md:contents">
+            <p className="max-w-[19rem] text-sm leading-snug lg:text-base max-md:order-1 max-md:col-span-2 max-md:max-w-none max-md:text-center">
+              {project?.tagline}
+            </p>
+            <p className="font-display mt-2 text-2xl font-extrabold max-md:order-3 max-md:mt-0">
               {pad(Math.max(step, 1))} / {pad(projects.length)}
             </p>
           </div>
-          <ul className="flex gap-1.5 lg:gap-2">
+          <ul className="flex gap-1.5 lg:gap-2 max-md:order-2 max-md:col-span-2 max-md:gap-1">
             {projects.map((p, i) => (
-              <li key={p.id}>
+              <li key={p.id} className="max-md:min-w-0 max-md:flex-1">
                 <button
                   type="button"
                   onClick={() => goTo(i + 1)}
                   aria-label={`Show ${p.name}`}
                   aria-current={step === i + 1}
-                  className={`relative block aspect-video w-10 overflow-hidden rounded-md border-2 bg-navy text-cream lg:w-14 xl:w-20 ${
+                  className={`relative block aspect-video w-10 overflow-hidden rounded-md border-2 bg-navy text-cream lg:w-14 xl:w-20 max-md:min-h-6 max-md:w-full ${
                     step === i + 1 ? "border-current" : "border-transparent opacity-70 hover:opacity-100"
                   }`}
                 >
@@ -387,7 +399,7 @@ export function Stage({ step, onStep, openId, onOpen, onClose, capture }: Props)
           <button
             type="button"
             onClick={activate}
-            className="justify-self-end rounded-full px-6 py-3 font-semibold whitespace-nowrap"
+            className="justify-self-end rounded-full px-6 py-3 font-semibold whitespace-nowrap max-md:order-4 max-md:px-5 max-md:py-2.5"
             style={{ background: theme.fg, color: theme.bg }}
           >
             View details
@@ -400,7 +412,7 @@ export function Stage({ step, onStep, openId, onOpen, onClose, capture }: Props)
           type="button"
           onClick={onClose}
           inert={!opened}
-          className={`absolute top-6 left-6 rounded-full border-2 border-current px-5 py-2 font-semibold transition-opacity duration-300 ${
+          className={`absolute top-6 left-6 rounded-full border-2 border-current px-5 py-2 font-semibold transition-opacity duration-300 max-md:top-3 max-md:left-4 ${
             opened ? "" : "opacity-0"
           }`}
         >
@@ -409,8 +421,9 @@ export function Stage({ step, onStep, openId, onOpen, onClose, capture }: Props)
         <aside
           inert={!opened}
           aria-labelledby="stage-detail-title"
-          className={`absolute inset-y-0 right-0 w-(--panel) overflow-y-auto overscroll-contain bg-cream p-8 text-navy shadow-[-24px_0_48px_-24px_rgb(13_21_48/0.45)] transition-transform duration-700 ease-screen lg:p-10 ${
-            opened ? "" : "translate-x-full"
+          // A side panel on wide screens, a sheet from the bottom on phones.
+          className={`absolute inset-y-0 right-0 w-(--panel) touch-pan-y overflow-y-auto overscroll-contain bg-cream p-8 text-navy shadow-[-24px_0_48px_-24px_rgb(13_21_48/0.45)] transition-[transform,opacity] duration-700 ease-screen lg:p-10 max-md:top-(--sheet) max-md:bottom-[calc(100svh-100dvh)] max-md:left-0 max-md:w-full max-md:rounded-t-3xl max-md:p-6 max-md:shadow-[0_-16px_40px_-16px_rgb(13_21_48/0.5)] ${
+            opened ? "" : "translate-x-full max-md:translate-x-0 max-md:translate-y-full max-md:opacity-0"
           }`}
         >
           {project && <ProjectDetail key={project.id} project={project} headingId="stage-detail-title" />}
