@@ -2,7 +2,7 @@
 
 Satu halaman: pembuka (foto menghadap monitor berisi 3 proyek teratas, scroll atau klik untuk zoom masuk),
 monitor dengan 7 proyek, pita teks, Experience (`git log --career`), dan Get in touch.
-Situs statis: Next.js (App Router, TypeScript), Tailwind CSS, GSAP (ScrollTrigger, Flip).
+Situs statis: Next.js (App Router, TypeScript), Tailwind CSS, GSAP (ScrollTrigger).
 Butuh Node.js 20.9 atau lebih baru.
 
 ```bash

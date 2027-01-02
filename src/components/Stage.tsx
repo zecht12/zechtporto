@@ -6,7 +6,7 @@ import { hero, projects } from "@/content";
 import { DeskScene } from "./DeskScene";
 import { ProjectDetail, Gallery } from "./Detail";
 import { FitTitle } from "./FitTitle";
-import { Flip, gsap, ScrollTrigger, STAGE_QUERY, useGSAP } from "./gsap";
+import { gsap, ScrollTrigger, STAGE_QUERY, useGSAP } from "./gsap";
 import { useIsStage } from "./hooks";
 import { Monitor } from "./Monitor";
 import { ProjectScreen, ZOOM } from "./Screens";
@@ -31,6 +31,29 @@ function offsetWithin(el: HTMLElement, ancestor: HTMLElement) {
     top += node.offsetTop;
   }
   return { left, top, width: el.offsetWidth };
+}
+/**
+ * Animate from where the monitor was to where the layout has just put it. Both are
+ * measured on screen, so the scroll position cannot skew the start point.
+ */
+function glide(el: HTMLElement, from: DOMRect, opening: boolean) {
+  gsap.set(el, { clearProps: "transform" });
+  const to = el.getBoundingClientRect();
+  const x = from.left + from.width / 2 - (to.left + to.width / 2);
+  const y = from.top + from.height / 2 - (to.top + to.height / 2);
+  const scale = from.width / to.width;
+  const timeline = gsap.timeline({ onComplete: () => void gsap.set(el, { clearProps: "transform" }) });
+
+  if (!window.matchMedia("(max-width: 767px)").matches) {
+    timeline.fromTo(el, { x, y, scale }, { x: 0, y: 0, scale: 1, duration: 0.7, ease: "power3.inOut" });
+    return timeline;
+  }
+  // Phones: shrink, then slide up. Closing runs the other way round: down, then grow.
+  const [sizeAt, moveAt] = opening ? [0, 0.22] : [0.3, 0.08];
+  timeline
+    .fromTo(el, { scale }, { scale: 1, duration: 0.5, ease: "power2.inOut" }, sizeAt)
+    .fromTo(el, { x, y }, { x: 0, y: 0, duration: 0.6, ease: "power2.inOut" }, moveAt);
+  return timeline;
 }
 /** The box the closed monitor is centred in. The zoom's landing copy uses the same one. */
 const CLOSED_BOX = "pt-[clamp(7rem,25svh,15rem)] pb-28 max-md:pt-[7.5rem] max-md:pb-[11rem]";
@@ -61,7 +84,9 @@ export function Stage({ step, onStep, openId, onOpen, onClose, capture }: Props)
   const screen = useRef<HTMLButtonElement>(null);
   const back = useRef<HTMLButtonElement>(null);
   const trigger = useRef<ScrollTrigger | null>(null);
-  const flipState = useRef<ReturnType<typeof Flip.getState> | null>(null);
+  /** Where the monitor was just before opening or closing. */
+  const before = useRef<DOMRect | null>(null);
+  const motion = useRef<gsap.core.Timeline | null>(null);
   const currentOpen = useRef<string | null>(null);
   const saved = useRef<{ y: number; height: number; step: number } | null>(null);
 
@@ -71,7 +96,7 @@ export function Stage({ step, onStep, openId, onOpen, onClose, capture }: Props)
   useEffect(() => {
     capture.current = () => {
       if (monitor.current && window.matchMedia(STAGE_QUERY).matches) {
-        flipState.current = Flip.getState(monitor.current);
+        before.current = monitor.current.getBoundingClientRect();
       }
     };
   }, [capture]);
@@ -161,7 +186,7 @@ export function Stage({ step, onStep, openId, onOpen, onClose, capture }: Props)
     { scope: section },
   );
 
-  // Open and close: the monitor pulls back with Flip, scroll is locked and restored.
+  // Open and close: the monitor glides to its new place, scroll is locked and restored.
   useGSAP(
     () => {
       if (openId === currentOpen.current) return;
@@ -186,13 +211,12 @@ export function Stage({ step, onStep, openId, onOpen, onClose, capture }: Props)
       }
       setShot(0);
 
-      const el = monitor.current;
-      if (el && flipState.current) {
-        Flip.killFlipsOf(el);
-        gsap.set(el, { clearProps: "transform" });
-        Flip.from(flipState.current, { targets: el, duration: 0.7, ease: "power3.inOut", scale: true });
-        flipState.current = null;
+      if (monitor.current && before.current) {
+        // Kill the whole timeline: one cut off halfway would still run its clean-up.
+        motion.current?.kill();
+        motion.current = glide(monitor.current, before.current, openId !== null);
       }
+      before.current = null;
     },
     { dependencies: [openId] },
   );
@@ -324,7 +348,7 @@ export function Stage({ step, onStep, openId, onOpen, onClose, capture }: Props)
                   aria-hidden={step !== i + 1 || opened}
                   className={`pointer-events-none absolute inset-0 transition-[opacity,transform] duration-500 max-md:top-[104%] max-md:bottom-auto max-md:flex max-md:flex-wrap max-md:justify-center max-md:gap-1.5 ${
                     step === i + 1 && !opened ? "opacity-100" : "scale-90 opacity-0"
-                  }`}
+                  } ${opened ? "max-md:duration-0" : ""}`}
                 >
                   {p.labels.map((label, n) => (
                     <li key={label} className={`absolute max-md:static ${LABEL_SPOTS[n % LABEL_SPOTS.length]}`}>
@@ -342,7 +366,7 @@ export function Stage({ step, onStep, openId, onOpen, onClose, capture }: Props)
           </div>
 
           {opened && project && project.gallery.length > 1 && (
-            <div className="pointer-events-auto animate-[fade-in_0.5s_0.3s_both] px-6">
+            <div className="pointer-events-auto animate-[fade-in_0.5s_0.3s_both] px-6 max-md:[animation-delay:0.75s]">
               <Gallery project={project} selected={shot} onSelect={setShot} />
             </div>
           )}
@@ -412,8 +436,8 @@ export function Stage({ step, onStep, openId, onOpen, onClose, capture }: Props)
           type="button"
           onClick={onClose}
           inert={!opened}
-          className={`absolute top-6 left-6 rounded-full border-2 border-current px-5 py-2 font-semibold transition-opacity duration-300 max-md:top-3 max-md:left-4 ${
-            opened ? "" : "opacity-0"
+          className={`absolute top-6 left-6 rounded-full border-2 border-current px-5 py-2 font-semibold max-md:top-3 max-md:left-4 ${
+            opened ? "transition-opacity delay-200 duration-300" : "opacity-0"
           }`}
         >
           ← Back
@@ -422,8 +446,10 @@ export function Stage({ step, onStep, openId, onOpen, onClose, capture }: Props)
           inert={!opened}
           aria-labelledby="stage-detail-title"
           // A side panel on wide screens, a sheet from the bottom on phones.
-          className={`absolute inset-y-0 right-0 w-(--panel) touch-pan-y overflow-y-auto overscroll-contain bg-cream p-8 text-navy shadow-[-24px_0_48px_-24px_rgb(13_21_48/0.45)] transition-[transform,opacity] duration-700 ease-screen lg:p-10 max-md:top-(--sheet) max-md:bottom-[calc(100svh-100dvh)] max-md:left-0 max-md:w-full max-md:rounded-t-3xl max-md:p-6 max-md:shadow-[0_-16px_40px_-16px_rgb(13_21_48/0.5)] ${
-            opened ? "" : "translate-x-full max-md:translate-x-0 max-md:translate-y-full max-md:opacity-0"
+          className={`absolute inset-y-0 right-0 w-(--panel) touch-pan-y overflow-y-auto overscroll-contain bg-cream p-8 text-navy shadow-[-24px_0_48px_-24px_rgb(13_21_48/0.45)] transition-[translate,visibility] duration-700 ease-screen lg:p-10 max-md:top-(--sheet) max-md:bottom-[calc(100svh-100dvh)] max-md:left-0 max-md:w-full max-md:rounded-t-3xl max-md:p-6 max-md:shadow-[0_-16px_40px_-16px_rgb(13_21_48/0.5)] ${
+            opened
+              ? "max-md:delay-200 max-md:duration-600"
+              : "translate-x-full max-md:invisible max-md:translate-x-0 max-md:translate-y-full max-md:duration-500"
           }`}
         >
           {project && <ProjectDetail key={project.id} project={project} headingId="stage-detail-title" />}
